@@ -1,4 +1,23 @@
+# Biến môi trường — tuyệt đối không push lên Git (chứa secret key)
 .env
+
+# Python cache
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Môi trường ảo — dung lượng lớn, không cần push
+backend/.venv/
+.venv/
+
+# Database SQLite — dữ liệu local, không push
+*.db
+*.sqlite3
+
+# File test coverage
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
