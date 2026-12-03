@@ -32,18 +32,9 @@ jobs:
           python migrations/run_migration.py
           python -c "import sqlite3,os;c=sqlite3.connect(os.environ['DATABASE_URL'].replace('sqlite:///','',1));print('Bảng:',[r[0] for r in c.execute(\"select name from sqlite_master where type='table'\")])"
           python seeds/seed.py
-      - name: Khởi động server backend
-        run: |
-          nohup python -m uvicorn app.main:app --port 8000 > server.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf http://127.0.0.1:8000/health && exit 0
-            sleep 1
-          done
-          echo "Server không khởi động được:"; cat server.log; exit 1
-      - run: pytest -q
-      - name: In log server khi lỗi
-        if: failure()
-        run: cat server.log || true
+      # Chạy đúng các thư mục B đã kiểm thử (tests/api dùng TestClient, không cần server).
+      # tests/test_flow.py là script tự bật server ở cổng 8004, không chạy trong CI.
+      - run: pytest -q tests/api tests/security
 
   frontend:
     runs-on: ubuntu-latest
