@@ -18,7 +18,29 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      # Khóa chỉ dùng cho phiên CI này, sinh ngẫu nhiên, không lưu ở đâu.
+      - name: Chuẩn bị biến môi trường test
+        run: |
+          echo "FIELD_ENCRYPTION_KEY=$(python -c 'import os,base64;print(base64.urlsafe_b64encode(os.urandom(32)).decode())')" >> $GITHUB_ENV
+          echo "JWT_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_urlsafe(32))')" >> $GITHUB_ENV
+          echo "JWT_ALGORITHM=HS256" >> $GITHUB_ENV
+          echo "JWT_EXPIRE_MINUTES=60" >> $GITHUB_ENV
+      - name: Tạo bảng và dữ liệu giả
+        run: |
+          python migrations/run_migration.py
+          python seeds/seed.py
+      - name: Khởi động server backend
+        run: |
+          nohup python -m uvicorn app.main:app --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          echo "Server không khởi động được:"; cat server.log; exit 1
       - run: pytest -q
+      - name: In log server khi lỗi
+        if: failure()
+        run: cat server.log || true
 
   frontend:
     runs-on: ubuntu-latest
