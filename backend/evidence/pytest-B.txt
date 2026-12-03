@@ -1,0 +1,35 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.3, pytest-9.2.0, pluggy-1.7.0 -- D:\University\ATTT\BTL\Project\BTL\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\University\ATTT\BTL\Project\BTL\backend
+plugins: anyio-4.16.0, Faker-40.69.0
+collecting ... collected 20 items
+
+tests/api/test_b_api.py::test_seed_login_alice PASSED                    [  5%]
+tests/api/test_b_api.py::test_seed_login_dpo PASSED                      [ 10%]
+tests/api/test_b_api.py::test_seed_wrong_password PASSED                 [ 15%]
+tests/api/test_b_api.py::test_view_me_data_success PASSED                [ 20%]
+tests/api/test_b_api.py::test_view_me_data_no_token PASSED               [ 25%]
+tests/api/test_b_api.py::test_view_me_data_invalid_token PASSED          [ 30%]
+tests/api/test_b_api.py::test_edit_phone_success PASSED                  [ 35%]
+tests/api/test_b_api.py::test_edit_invalid_phone PASSED                  [ 40%]
+tests/api/test_b_api.py::test_edit_partial_update PASSED                 [ 45%]
+tests/api/test_b_api.py::test_export_success PASSED                      [ 50%]
+tests/api/test_b_api.py::test_export_no_token PASSED                     [ 55%]
+tests/api/test_b_api.py::test_del_create_request PASSED                  [ 60%]
+tests/api/test_b_api.py::test_del_duplicate_request PASSED               [ 65%]
+tests/api/test_b_api.py::test_del_user_can_list_own PASSED               [ 70%]
+tests/api/test_b_api.py::test_del_dpo_can_list_all PASSED                [ 75%]
+tests/api/test_b_api.py::test_del_user_cannot_access_admin PASSED        [ 80%]
+tests/api/test_b_api.py::test_del_dpo_approve_executes_erasure PASSED    [ 85%]
+tests/api/test_b_api.py::test_del_deleted_user_cannot_login PASSED       [ 90%]
+tests/api/test_b_api.py::test_ret_dry_run_as_dpo PASSED                  [ 95%]
+tests/api/test_b_api.py::test_ret_forbidden_for_user PASSED              [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\University\ATTT\BTL\Project\BTL\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 20 passed, 1 warning in 9.81s ========================
