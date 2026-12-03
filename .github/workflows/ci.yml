@@ -25,9 +25,12 @@ jobs:
           echo "JWT_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_urlsafe(32))')" >> $GITHUB_ENV
           echo "JWT_ALGORITHM=HS256" >> $GITHUB_ENV
           echo "JWT_EXPIRE_MINUTES=60" >> $GITHUB_ENV
+          # Đường dẫn tuyệt đối để migration, seed và server cùng đọc một file.
+          echo "DATABASE_URL=sqlite:///$GITHUB_WORKSPACE/backend/learnhub.db" >> $GITHUB_ENV
       - name: Tạo bảng và dữ liệu giả
         run: |
           python migrations/run_migration.py
+          python -c "import sqlite3,os;c=sqlite3.connect(os.environ['DATABASE_URL'].replace('sqlite:///','',1));print('Bảng:',[r[0] for r in c.execute(\"select name from sqlite_master where type='table'\")])"
           python seeds/seed.py
       - name: Khởi động server backend
         run: |
