@@ -1,0 +1,18 @@
+﻿python.exe : 2026-12-03 23:51:21.296 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 
+'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+At line:1 char:983
++ ... oding utf8; & "$repo\frontend\.venv\Scripts\python.exe" "$s\c_ui_smok ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-03 23:5...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PAGE login has email input: True
+ROLE after login: user
+EXC after login: []
+SIDEBAR radio options: ['Xem dữ liệu', 'Sửa dữ liệu', 'Xuất dữ liệu', 'Yêu cầu xóa', 'Quyền riêng tư']
+VIEW exc: [] | markdown has alice: True
+ERASURE exc: []
+EXPORT exc: []
+DPO radio: ['Xem dữ liệu', 'Sửa dữ liệu', 'Xuất dữ liệu', 'Yêu cầu xóa', 'Quyền riêng tư', 'DPO – Duyệt xóa', 'DPO – Retention']
+DPO exc: []
+RETENTION exc: []

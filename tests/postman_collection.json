@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "LearnHub GDPR – API tests (C5)",
+    "description": "Bộ request có assert cho backend LearnHub. Chạy theo thứ tự từ trên xuống. Trước khi chạy: python seeds/seed.py.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "tokenDpo", "value": "" },
+    { "key": "tokenUser", "value": "" },
+    { "key": "erasureId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "TC-AUTH-01 Đăng nhập DPO",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\": \"dpo@learnhub.vn\", \"password\": \"Dpo@123456\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));",
+          "pm.test('Có access_token và role = dpo', () => {",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.access_token).to.be.a('string');",
+          "  pm.expect(j.role).to.eql('dpo');",
+          "  pm.collectionVariables.set('tokenDpo', j.access_token);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-02 Sai mật khẩu",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\": \"dpo@learnhub.vn\", \"password\": \"sai-mat-khau\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 401', () => pm.response.to.have.status(401));"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-03 Đăng nhập user alice",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\": \"alice@learnhub.vn\", \"password\": \"Alice@123456\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và role = user', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.role).to.eql('user');",
+          "  pm.collectionVariables.set('tokenUser', j.access_token);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-04 GET /me/data không có token",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/me/data" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 401', () => pm.response.to.have.status(401));"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-VIEW-01 GET /me/data của alice",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/me/data"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));",
+          "pm.test('Trả đúng email của alice', () => {",
+          "  pm.expect(pm.response.json().user.email).to.eql('alice@learnhub.vn');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-EDIT-01 PATCH /me/data đổi số điện thoại",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenUser}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"phone\": \"0901234567\"}" },
+        "url": "{{baseUrl}}/me/data"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));",
+          "pm.test('Số điện thoại trả về đã giải mã', () => {",
+          "  pm.expect(pm.response.json().profile.phone).to.eql('0901234567');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-EDIT-02 PATCH trường không được phép (email)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenUser}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"email\": \"hacker@example.com\"}" },
+        "url": "{{baseUrl}}/me/data"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Email không đổi', () => {",
+          "  pm.expect(pm.response.code === 200 || pm.response.code === 422).to.be.true;",
+          "  if (pm.response.code === 200) { pm.expect(pm.response.json().user.email).to.eql('alice@learnhub.vn'); }",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-EXP-01 GET /me/export của alice",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/me/export"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));",
+          "pm.test('Có email và exported_at, không có dữ liệu user khác', () => {",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.email).to.eql('alice@learnhub.vn');",
+          "  pm.expect(j).to.have.property('exported_at');",
+          "  pm.expect(JSON.stringify(j)).to.not.include('dpo@learnhub.vn');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-DEL-01 Alice gửi yêu cầu xóa",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenUser}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"reason\": \"Không còn sử dụng dịch vụ\"}" },
+        "url": "{{baseUrl}}/me/erasure"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 201, status = pending', () => {",
+          "  pm.response.to.have.status(201);",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.status).to.eql('pending');",
+          "  pm.collectionVariables.set('erasureId', j.id);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-DEL-02 Gửi lần 2 khi đang pending",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenUser}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"reason\": \"Gửi lại\"}" },
+        "url": "{{baseUrl}}/me/erasure"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 409', () => pm.response.to.have.status(409));"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-DEL-03 Alice xem danh sách yêu cầu của mình",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/me/erasure"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và là mảng', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json()).to.be.an('array');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-05 User không được xem danh sách DPO",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/admin/erasure"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 403', () => pm.response.to.have.status(403));"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-DEL-04 DPO xem hàng đợi xóa",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenDpo}}" }],
+        "url": "{{baseUrl}}/admin/erasure"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và có yêu cầu pending', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().length).to.be.above(0);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-DEL-05 DPO từ chối yêu cầu",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenDpo}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"decision\": \"reject\", \"notes\": \"Đang trong thời gian giữ lại hóa đơn\"}" },
+        "url": "{{baseUrl}}/admin/erasure/{{erasureId}}"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200, status = rejected', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().status).to.eql('rejected');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-06 Support không được gọi retention",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/admin/retention/run?dry_run=true"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 403', () => pm.response.to.have.status(403));"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-RET-01 DPO chạy retention dry run",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenDpo}}" }],
+        "url": "{{baseUrl}}/admin/retention/run?dry_run=true"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và dry_run = true', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().dry_run).to.eql(true);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-ERR-02 Health check",
+      "request": { "method": "GET", "header": [], "url": "http://127.0.0.1:8000/health" },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200', () => pm.response.to.have.status(200));"
+        ] }
+      }]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Architecture" id="arch-learnhub">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="583" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user" value="Người dùng / DPO / Support&lt;br&gt;(trình duyệt)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="40" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="fe" value="Frontend (C)&lt;br&gt;Streamlit – frontend/app.py&lt;br&gt;Trang: xem, sửa, xuất, xóa, DPO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="160" y="180" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="Backend API (B)&lt;br&gt;FastAPI – /api/v1&lt;br&gt;auth · me · erasure · retention" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="430" y="180" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="sec" value="Bảo mật (A)&lt;br&gt;security/auth.py: JWT + RBAC (user / support / dpo)&lt;br&gt;security/crypto.py: AESGCM (phone, dob, address)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="430" y="340" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="Nhật ký truy cập (A6)&lt;br&gt;access_logs – CHƯA ĐƯỢC GHI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="160" y="340" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="SQLite (learnhub.db)&lt;br&gt;users · profiles · courses · enrollments&lt;br&gt;invoices · erasure_requests · access_logs" shape="cylinder3" whiteSpace="wrap" html="1" fillColor="#e1d5e7" strokeColor="#9673a6" vertex="1" parent="1">
+          <mxGeometry x="700" y="200" width="160" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="HTTPS/HTTP + Bearer JWT" style="endArrow=classic;html=1;" edge="1" parent="1" source="user" target="fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="REST JSON" style="endArrow=classic;html=1;" edge="1" parent="1" source="fe" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="kiểm tra token/vai trò" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="api" target="sec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="SQL (SQLAlchemy)" style="endArrow=classic;html=1;" edge="1" parent="1" source="api" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="ghi log (chưa có)" style="endArrow=classic;html=1;dashed=1;strokeColor=#b85450;" edge="1" parent="1" source="api" target="audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
