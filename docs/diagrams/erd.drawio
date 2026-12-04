@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T11:36:00.000Z" agent="LearnHub-GDPR" version="24.0.0" type="device">
+  <diagram id="erd-learnhub" name="ERD LearnHub GDPR">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- USERS -->
+        <mxCell id="tbl_users" value="&lt;b&gt;users (P1, P5)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;email: TEXT UNIQUE (P1)&lt;br/&gt;password_hash: TEXT (P1)&lt;br/&gt;role: TEXT [user|support|dpo] (P1)&lt;br/&gt;status: TEXT (P1)&lt;br/&gt;created_at: TEXT (P1)&lt;br/&gt;updated_at: TEXT (P1)&lt;br/&gt;closed_at: TEXT (P1 - 30d)&lt;br/&gt;last_activity_at: TEXT (P5 - 24m)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- PROFILES -->
+        <mxCell id="tbl_profiles" value="&lt;b&gt;profiles (P1 - AES-256-GCM)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;FK user_id: INTEGER UNIQUE (P1)&lt;br/&gt;full_name: TEXT (P1)&lt;br/&gt;phone: TEXT [ENC] (P1)&lt;br/&gt;date_of_birth: TEXT [ENC] (P1)&lt;br/&gt;address: TEXT [ENC] (P1)&lt;br/&gt;created_at: TEXT (P1)&lt;br/&gt;updated_at: TEXT (P1)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="270" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- CONSENTS -->
+        <mxCell id="tbl_consents" value="&lt;b&gt;consents (P5)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;FK user_id: INTEGER (P5)&lt;br/&gt;purpose: TEXT [marketing] (P5)&lt;br/&gt;granted: INTEGER [0|1] (P5)&lt;br/&gt;granted_at: TEXT (P5)&lt;br/&gt;withdrawn_at: TEXT (P5)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="250" width="270" height="145" as="geometry" />
+        </mxCell>
+
+        <!-- ENROLLMENTS -->
+        <mxCell id="tbl_enrollments" value="&lt;b&gt;enrollments (P2)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;FK user_id: INTEGER (P2)&lt;br/&gt;FK course_id: INTEGER (P2)&lt;br/&gt;enrolled_at: TEXT (P2)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="420" y="430" width="270" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- COURSES -->
+        <mxCell id="tbl_courses" value="&lt;b&gt;courses (Non-PII)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;title: TEXT&lt;br/&gt;description: TEXT&lt;br/&gt;instructor: TEXT&lt;br/&gt;price: REAL&lt;br/&gt;created_at: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="810" y="420" width="230" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- INVOICES -->
+        <mxCell id="tbl_invoices" value="&lt;b&gt;invoices (P3 - 7 năm, Art.17(3)(b))&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;FK user_id: INTEGER NULLABLE (P3)&lt;br/&gt;FK enrollment_id: INTEGER NULLABLE (P3)&lt;br/&gt;amount: REAL (P3)&lt;br/&gt;billing_address: TEXT [ENC] (P3)&lt;br/&gt;issued_at: TEXT (P3)&lt;br/&gt;retain_until: TEXT (P3 - 7y)&lt;br/&gt;retained_summary: TEXT (P3)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="810" y="180" width="290" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- ERASURE_REQUESTS -->
+        <mxCell id="tbl_erasure" value="&lt;b&gt;erasure_requests (P6 - 3 năm)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;FK user_id: INTEGER (P6)&lt;br/&gt;reason: TEXT (P6)&lt;br/&gt;status: TEXT (P6)&lt;br/&gt;requested_at: TEXT (P6)&lt;br/&gt;due_at: TEXT [+30d] (P6)&lt;br/&gt;decided_at: TEXT (P6)&lt;br/&gt;FK decided_by: INTEGER (P6)&lt;br/&gt;notes: TEXT (P6)&lt;br/&gt;retained_summary: TEXT (P6)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="60" y="330" width="260" height="220" as="geometry" />
+        </mxCell>
+
+        <!-- ACCESS_LOGS -->
+        <mxCell id="tbl_logs" value="&lt;b&gt;access_logs (P4 - 12 tháng, No PII)&lt;/b&gt;&lt;hr/&gt;PK id: INTEGER&lt;br/&gt;actor_id: INTEGER (P4)&lt;br/&gt;actor_role: TEXT (P4)&lt;br/&gt;subject_id: INTEGER (P4)&lt;br/&gt;action: TEXT (P4)&lt;br/&gt;resource: TEXT (P4)&lt;br/&gt;result: TEXT (P4)&lt;br/&gt;ip: TEXT (P4)&lt;br/&gt;created_at: TEXT (P4)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="260" height="195" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e_prof" value="1:1" style="endArrow=classic;html=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;" edge="1" parent="1" source="tbl_users" target="tbl_profiles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cons" value="1:N" style="endArrow=classic;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="tbl_users" target="tbl_consents">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_enr" value="1:N" style="endArrow=classic;html=1;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="tbl_users" target="tbl_enrollments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_crs" value="1:N" style="endArrow=classic;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="tbl_courses" target="tbl_enrollments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inv_u" value="1:N (SET NULL)" style="endArrow=classic;html=1;exitX=1;exitY=0.4;entryX=0;entryY=0.25;" edge="1" parent="1" source="tbl_users" target="tbl_invoices">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_inv_e" value="0..1" style="endArrow=classic;html=1;exitX=1;exitY=0.3;entryX=0;entryY=0.75;" edge="1" parent="1" source="tbl_enrollments" target="tbl_invoices">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_era" value="1:N" style="endArrow=classic;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="tbl_users" target="tbl_erasure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

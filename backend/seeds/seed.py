@@ -1,209 +1,259 @@
 """
-Seed data cho LearnHub — tạo dữ liệu giả lập để test.
+Seed data cho LearnHub — tạo dữ liệu giả lập để test (50 người dùng, 5 bộ S1–S5).
 
 Cách chạy (từ thư mục backend/):
     python seeds/seed.py
 
 Dữ liệu tạo ra:
-  - 3 users: 1 dpo, 1 support, 1 user thường
-  - 3 profiles với trường mã hóa (phone, date_of_birth, address)
-  - 3 courses
-  - 2 enrollments
-  - 2 invoices
-  - 3 access_logs mẫu
+  - 3 tài khoản demo cố định: dpo@learnhub.vn, support@learnhub.vn, alice@learnhub.vn
+  - 47 tài khoản giả lập (.test) phủ đủ 5 bộ S1–S5 (tổng 50 users):
+    + S1 (user 4–38): người dùng bình thường có profile, khóa học, hóa đơn còn hạn, consent
+    + S2 (user 39–41): tài khoản đã đóng quá 30 ngày (closed_at cách 45 ngày) → test retention R1
+    + S3 (user 42–44): đồng ý bản tin nhưng không hoạt động 26 tháng → test retention R2
+    + S4 (user 45–46): có hóa đơn hết hạn (8 năm trước) và hóa đơn còn hạn → test retention R3 & ngoại lệ xóa
+    + S5 (user 47–48): yêu cầu xóa quá hạn (35 ngày) và mới (2 ngày)
+    + Dự phòng (user 49–50): người dùng bình thường dự phòng test xóa
+  - 20 bản ghi access_logs cũ (14 tháng trước) → test retention R4
 
 CẢNH BÁO: Script này XÓA toàn bộ dữ liệu cũ trước khi tạo mới.
-           Chỉ dùng cho môi trường development.
 """
 
 import os
-import sys
+import random
 import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from faker import Faker
 
 # Thêm thư mục backend vào sys.path để import được app.*
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from dotenv import load_dotenv
-from app.security.crypto import encrypt_field
 from app.security.auth import hash_password
+from app.security.crypto import encrypt_field
 
 # Đọc .env
 load_dotenv(dotenv_path=Path(__file__).parent.parent.parent / ".env")
 
-# Lấy đường dẫn DB
 db_url = os.getenv("DATABASE_URL", "sqlite:///./learnhub.db")
 db_path = db_url.replace("sqlite:///", "")
 if db_path.startswith("./"):
     db_path = Path(__file__).parent.parent / db_path[2:]
 db_path = Path(db_path).resolve()
 
-print(f"Đang kết nối tới: {db_path}")
+fake = Faker("en_GB")
+Faker.seed(42)
+random.seed(42)
 
-conn = sqlite3.connect(db_path)
-conn.execute("PRAGMA foreign_keys = ON")
-cur = conn.cursor()
+NOW = datetime.now(timezone.utc)
 
-# ------------------------------------------------------------------
-# Xóa dữ liệu cũ (theo thứ tự ngược để tránh lỗi foreign key)
-# ------------------------------------------------------------------
-print("Đang xóa dữ liệu cũ...")
-for table in ["access_logs", "erasure_requests", "invoices",
-              "enrollments", "profiles", "courses", "users"]:
-    cur.execute(f"DELETE FROM {table}")
-    cur.execute(f"DELETE FROM sqlite_sequence WHERE name='{table}'")
 
-# ------------------------------------------------------------------
-# 1. USERS — 3 tài khoản với 3 vai trò khác nhau
-# ------------------------------------------------------------------
-print("Tạo users...")
+def fmt_iso(dt: datetime) -> str:
+    return dt.isoformat()
 
-# Mật khẩu đơn giản cho môi trường test
-# hash_password() dùng bcrypt từ auth.py của A
-users = [
-    # (email, password, role)
-    ("dpo@learnhub.vn",     "Dpo@123456",     "dpo"),
-    ("support@learnhub.vn", "Support@123456", "support"),
-    ("alice@learnhub.vn",   "Alice@123456",   "user"),
-]
 
-user_ids = {}
-for email, password, role in users:
-    hashed = hash_password(password)
-    cur.execute(
-        "INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)",
-        (email, hashed, role)
-    )
-    user_id = cur.lastrowid
-    user_ids[email] = user_id
-    print(f"  ✅ {role}: {email} (id={user_id})")
+def ago(days: int) -> str:
+    return fmt_iso(NOW - timedelta(days=days))
 
-# ------------------------------------------------------------------
-# 2. PROFILES — thông tin cá nhân, các trường nhạy cảm MÃ HÓA
-# ------------------------------------------------------------------
-print("Tạo profiles (có mã hóa trường nhạy cảm)...")
 
-# encrypt_field() dùng AES-256-GCM từ crypto.py của A
-# Trường phone, date_of_birth, address phải mã hóa trước khi lưu
-profiles = [
-    {
-        "user_email":    "dpo@learnhub.vn",
-        "full_name":     "Trần Thị DPO",
-        "phone":         "0901111111",    # sẽ bị mã hóa
-        "date_of_birth": "1985-03-15",   # sẽ bị mã hóa
-        "address":       "Hà Nội",        # sẽ bị mã hóa
-    },
-    {
-        "user_email":    "support@learnhub.vn",
-        "full_name":     "Nguyễn Văn Support",
-        "phone":         "0902222222",
-        "date_of_birth": "1990-07-20",
-        "address":       "TP. Hồ Chí Minh",
-    },
-    {
-        "user_email":    "alice@learnhub.vn",
-        "full_name":     "Lê Thị Alice",
-        "phone":         "0903333333",
-        "date_of_birth": "2000-01-10",
-        "address":       "Số 1 Đại Cồ Việt, Hà Nội",
-    },
-]
+def main():
+    print(f"Đang kết nối tới: {db_path}")
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    cur = conn.cursor()
 
-for p in profiles:
-    uid = user_ids[p["user_email"]]
-    # Mã hóa 3 trường nhạy cảm
-    enc_phone = encrypt_field(p["phone"])
-    enc_dob   = encrypt_field(p["date_of_birth"])
-    enc_addr  = encrypt_field(p["address"])
+    print("Đang xóa dữ liệu cũ...")
+    for table in [
+        "access_logs",
+        "erasure_requests",
+        "invoices",
+        "enrollments",
+        "consents",
+        "profiles",
+        "courses",
+        "users",
+    ]:
+        cur.execute(f"DELETE FROM {table}")
+        cur.execute(f"DELETE FROM sqlite_sequence WHERE name='{table}'")
 
-    cur.execute(
-        """INSERT INTO profiles (user_id, full_name, phone, date_of_birth, address)
-           VALUES (?, ?, ?, ?, ?)""",
-        (uid, p["full_name"], enc_phone, enc_dob, enc_addr)
-    )
-    print(f"  ✅ Profile: {p['full_name']} (phone mã hóa: {enc_phone[:20]}...)")
+    # 1. Tạo 3 khóa học mẫu
+    courses = [
+        ("Python Fundamentals", "Learn Python from scratch", "Dr. Michael Turner", 500000),
+        ("Information Security", "Cryptography and network security", "Prof. Hannah Lin", 800000),
+        ("FastAPI Web Development", "Build Python REST APIs", "Alex Dawson", 650000),
+    ]
+    course_ids = []
+    for title, desc, instructor, price in courses:
+        cur.execute(
+            "INSERT INTO courses (title, description, instructor, price, created_at) VALUES (?, ?, ?, ?, ?)",
+            (title, desc, instructor, price, ago(400)),
+        )
+        course_ids.append(cur.lastrowid)
 
-# ------------------------------------------------------------------
-# 3. COURSES — 3 khóa học mẫu
-# ------------------------------------------------------------------
-print("Tạo courses...")
+    # 2. Tạo 3 tài khoản demo cố định (id 1..3)
+    demo_users = [
+        (1, "dpo@learnhub.vn", "Dpo@123456", "dpo", "Sarah Jenkins (DPO)", "+44 7700 900101", "1985-03-15", "10 Downing Street, London, UK"),
+        (2, "support@learnhub.vn", "Support@123456", "support", "David Miller (Support)", "+44 7700 900102", "1990-07-20", "25 King Street, Manchester, UK"),
+        (3, "alice@learnhub.vn", "Alice@123456", "user", "Alice Johnson", "+44 7700 900103", "2000-01-10", "221B Baker Street, London, UK"),
+    ]
+    for uid, email, pwd, role, full_name, phone, dob, addr in demo_users:
+        cur.execute(
+            """INSERT INTO users (id, email, password_hash, role, status, created_at, updated_at, last_activity_at)
+               VALUES (?, ?, ?, ?, 'active', ?, ?, ?)""",
+            (uid, email, hash_password(pwd), role, ago(400), ago(10), ago(3)),
+        )
+        cur.execute(
+            """INSERT INTO profiles (user_id, full_name, phone, date_of_birth, address, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (uid, full_name, encrypt_field(phone), encrypt_field(dob), encrypt_field(addr), ago(400), ago(10)),
+        )
+        if role == "user":
+            cur.execute(
+                """INSERT INTO consents (user_id, purpose, granted, granted_at)
+                   VALUES (?, 'marketing', 1, ?)""",
+                (uid, ago(100)),
+            )
 
-courses = [
-    ("Python Cơ Bản",         "Học Python từ đầu",         "GV. Minh Tuấn", 500000),
-    ("An Toàn Thông Tin",     "Mã hóa, bảo mật mạng",      "GV. Hà Linh",   800000),
-    ("Lập Trình Web FastAPI", "Xây dựng REST API Python",  "GV. Đức Anh",   650000),
-]
+    # Alice (id=3) đăng ký 2 khóa + 2 hóa đơn còn hạn
+    for cid in course_ids[:2]:
+        cur.execute(
+            "INSERT INTO enrollments (user_id, course_id, enrolled_at) VALUES (?, ?, ?)",
+            (3, cid, ago(60)),
+        )
+        eid = cur.lastrowid
+        price = courses[cid - 1][3]
+        cur.execute(
+            """INSERT INTO invoices (user_id, enrollment_id, amount, billing_address, issued_at, retain_until)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (3, eid, price, encrypt_field("221B Baker Street, London, UK"), ago(60), fmt_iso(NOW + timedelta(days=7 * 365 - 60))),
+        )
 
-course_ids = []
-for title, desc, instructor, price in courses:
-    cur.execute(
-        "INSERT INTO courses (title, description, instructor, price) VALUES (?, ?, ?, ?)",
-        (title, desc, instructor, price)
-    )
-    course_ids.append(cur.lastrowid)
-    print(f"  ✅ Course: {title} (id={cur.lastrowid})")
+    # Mật khẩu băm chung cho 47 user giả lập để seed chạy nhanh
+    demo_pwd_hash = hash_password("Demo@12345")
 
-# ------------------------------------------------------------------
-# 4. ENROLLMENTS — alice đăng ký 2 khóa học
-# ------------------------------------------------------------------
-print("Tạo enrollments...")
+    def add_fake_user(uid: int, status: str = "active", closed_days: int | None = None, active_days: int = 5):
+        name = fake.name()
+        cur.execute(
+            """INSERT INTO users (id, email, password_hash, role, status, created_at, updated_at, closed_at, last_activity_at)
+               VALUES (?, ?, ?, 'user', ?, ?, ?, ?, ?)""",
+            (
+                uid,
+                f"user{uid}@example.com",
+                demo_pwd_hash,
+                status,
+                ago(400),
+                ago(10),
+                ago(closed_days) if closed_days is not None else None,
+                ago(active_days),
+            ),
+        )
+        cur.execute(
+            """INSERT INTO profiles (user_id, full_name, phone, date_of_birth, address, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                uid,
+                name,
+                encrypt_field(fake.phone_number()),
+                encrypt_field(str(fake.date_of_birth(minimum_age=18, maximum_age=60))),
+                encrypt_field(fake.address().replace("\n", ", ")),
+                ago(400),
+                ago(10),
+            ),
+        )
+        for cid in random.sample(course_ids, random.randint(1, 2)):
+            cur.execute(
+                "INSERT INTO enrollments (user_id, course_id, enrolled_at) VALUES (?, ?, ?)",
+                (uid, cid, ago(random.randint(5, 90))),
+            )
 
-alice_id = user_ids["alice@learnhub.vn"]
-for course_id in course_ids[:2]:
-    cur.execute(
-        "INSERT INTO enrollments (user_id, course_id) VALUES (?, ?)",
-        (alice_id, course_id)
-    )
-    print(f"  ✅ Alice đăng ký course_id={course_id}")
+    def add_invoice(uid: int, issued_days: int, retain_years: int = 7):
+        issued_dt = NOW - timedelta(days=issued_days)
+        retain_dt = issued_dt + timedelta(days=365 * retain_years)
+        cur.execute(
+            """INSERT INTO invoices (user_id, amount, billing_address, issued_at, retain_until)
+               VALUES (?, ?, ?, ?, ?)""",
+            (
+                uid,
+                random.choice([500000, 650000, 800000]),
+                encrypt_field(fake.address().replace("\n", ", ")),
+                fmt_iso(issued_dt),
+                fmt_iso(retain_dt),
+            ),
+        )
 
-# Lấy enrollment_ids vừa tạo
-cur.execute("SELECT id FROM enrollments WHERE user_id=?", (alice_id,))
-enrollment_ids = [row[0] for row in cur.fetchall()]
+    # S1 (4..38): Bình thường
+    for uid in range(4, 39):
+        add_fake_user(uid)
+        add_invoice(uid, random.randint(10, 300))
+        if random.random() < 0.5:
+            cur.execute(
+                "INSERT INTO consents (user_id, purpose, granted, granted_at) VALUES (?, 'marketing', 1, ?)",
+                (uid, ago(100)),
+            )
 
-# ------------------------------------------------------------------
-# 5. INVOICES — hóa đơn cho 2 enrollment của alice
-# ------------------------------------------------------------------
-print("Tạo invoices (billing_address mã hóa)...")
+    # S2 (39..41): Đã đóng tài khoản quá 30 ngày
+    for uid in range(39, 42):
+        add_fake_user(uid, status="closed", closed_days=45)
 
-for i, (eid, (title, _, _, price)) in enumerate(zip(enrollment_ids, courses[:2])):
-    enc_billing = encrypt_field("Số 1 Đại Cồ Việt, Hà Nội")
-    cur.execute(
-        """INSERT INTO invoices (user_id, enrollment_id, amount, billing_address)
-           VALUES (?, ?, ?, ?)""",
-        (alice_id, eid, price, enc_billing)
-    )
-    print(f"  ✅ Invoice: {title} = {price:,} VNĐ")
+    # S3 (42..44): Không hoạt động 26 tháng nhưng vẫn bật marketing
+    for uid in range(42, 45):
+        add_fake_user(uid, active_days=26 * 30)
+        cur.execute(
+            "INSERT INTO consents (user_id, purpose, granted, granted_at) VALUES (?, 'marketing', 1, ?)",
+            (uid, ago(900)),
+        )
 
-# ------------------------------------------------------------------
-# 6. ACCESS_LOGS — nhật ký mẫu
-# ------------------------------------------------------------------
-print("Tạo access_logs mẫu...")
+    # S4 (45..46): Có hóa đơn hết hạn (8 năm trước) và hóa đơn còn hạn
+    for uid in (45, 46):
+        add_fake_user(uid)
+        add_invoice(uid, issued_days=8 * 365, retain_years=7)  # hết hạn
+        add_invoice(uid, issued_days=60, retain_years=7)       # còn hạn
 
-dpo_id     = user_ids["dpo@learnhub.vn"]
-support_id = user_ids["support@learnhub.vn"]
+    # S5 (47..48): Yêu cầu xóa quá hạn (35 ngày) và mới (2 ngày)
+    for uid, days in ((47, 35), (48, 2)):
+        add_fake_user(uid)
+        req_dt = NOW - timedelta(days=days)
+        due_dt = req_dt + timedelta(days=30)
+        cur.execute(
+            """INSERT INTO erasure_requests (user_id, reason, status, requested_at, due_at)
+               VALUES (?, 'No longer using the service', 'pending', ?, ?)""",
+            (uid, fmt_iso(req_dt), fmt_iso(due_dt)),
+        )
 
-logs = [
-    (alice_id,   "user",    alice_id,   "view",   "profiles", "success", "127.0.0.1"),
-    (support_id, "support", alice_id,   "view",   "profiles", "success", "192.168.1.10"),
-    (alice_id,   "user",    alice_id,   "export", "profiles", "success", "127.0.0.1"),
-]
+    # Dự phòng (49..50)
+    add_fake_user(49)
+    add_fake_user(50)
 
-for actor_id, actor_role, subject_id, action, resource, result, ip in logs:
-    cur.execute(
-        """INSERT INTO access_logs (actor_id, actor_role, subject_id, action, resource, result, ip)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (actor_id, actor_role, subject_id, action, resource, result, ip)
-    )
-print(f"  ✅ {len(logs)} access_logs")
+    # Nhật ký mẫu + 20 log cũ 14 tháng để test retention R4
+    sample_logs = [
+        (3, "user", 3, "view", "profiles", "success", "127.0.0.1", ago(1)),
+        (2, "support", 3, "view", "profiles", "success", "192.168.1.10", ago(1)),
+        (3, "user", 3, "export", "profiles", "success", "127.0.0.1", ago(1)),
+    ]
+    for actor_id, actor_role, subject_id, action, resource, result, ip, created_at in sample_logs:
+        cur.execute(
+            """INSERT INTO access_logs (actor_id, actor_role, subject_id, action, resource, result, ip, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (actor_id, actor_role, subject_id, action, resource, result, ip, created_at),
+        )
+    for _ in range(20):
+        cur.execute(
+            """INSERT INTO access_logs (actor_id, actor_role, subject_id, action, resource, result, ip, created_at)
+               VALUES (4, 'user', 4, 'view', 'me/data', 'success', '127.0.0.1', ?)""",
+            (ago(14 * 30),),
+        )
 
-# ------------------------------------------------------------------
-# Lưu và đóng
-# ------------------------------------------------------------------
-conn.commit()
-conn.close()
+    conn.commit()
+    conn.close()
 
-print("\n🎉 Seed hoàn thành!")
-print("\nTài khoản test:")
-print("  DPO     : dpo@learnhub.vn     / Dpo@123456")
-print("  Support : support@learnhub.vn / Support@123456")
-print("  User    : alice@learnhub.vn   / Alice@123456")
+    print(f"Seed hoàn thành: 50 users (S1–S5) tại {db_path}")
+    print("Tài khoản demo:")
+    print("  DPO     : dpo@learnhub.vn     / Dpo@123456")
+    print("  Support : support@learnhub.vn / Support@123456")
+    print("  User    : alice@learnhub.vn   / Alice@123456")
+
+
+if __name__ == "__main__":
+    main()

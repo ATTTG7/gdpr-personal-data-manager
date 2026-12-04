@@ -1,0 +1,857 @@
+openapi: 3.1.0
+info:
+  title: LearnHub API
+  description: Hệ thống quản lý dữ liệu cá nhân theo GDPR — Dự án BTL ATTT
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      tags:
+      - System
+      summary: Health Check
+      description: Trả về trạng thái server. Dùng để kiểm tra nhanh.
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - BearerAuth: []
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Auth — Xác thực
+      summary: Đăng nhập, nhận JWT token
+      description: 'Gửi email + password, nhận access_token để dùng cho các API khác.
+        Thêm vào header: `Authorization: Bearer <token>`'
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - BearerAuth: []
+  /api/v1/me/data:
+    get:
+      tags:
+      - Me — Dữ liệu cá nhân
+      summary: Xem dữ liệu cá nhân
+      description: Trả về thông tin tài khoản, profile đã giải mã và dữ liệu phân
+        nhóm theo từng mục đích xử lý (P1–P5) kèm cơ sở pháp lý và thời hạn lưu trữ.
+      operationId: get_my_data_api_v1_me_data_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeDataOut'
+      security:
+      - BearerAuth: []
+    patch:
+      tags:
+      - Me — Dữ liệu cá nhân
+      summary: Sửa dữ liệu cá nhân
+      description: Cập nhật profile và/hoặc tùy chọn đồng ý bản tin. Từ chối trường
+        cấm (422). phone/date_of_birth/address được mã hóa trước khi lưu DB.
+      operationId: update_my_data_api_v1_me_data_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeDataOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - BearerAuth: []
+  /api/v1/me/export:
+    get:
+      tags:
+      - Me — Dữ liệu cá nhân
+      summary: Xuất toàn bộ dữ liệu cá nhân (GDPR Art.20)
+      description: Trả về toàn bộ dữ liệu cá nhân của user dưới dạng JSON hoặc CSV
+        (?format=json|csv). Thực hiện quyền di chuyển dữ liệu theo GDPR Điều 20.
+      operationId: export_my_data_api_v1_me_export_get
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: format
+        in: query
+        required: false
+        schema:
+          enum:
+          - json
+          - csv
+          type: string
+          description: 'Định dạng xuất: json hoặc csv'
+          default: json
+          title: Format
+        description: 'Định dạng xuất: json hoặc csv'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataExport'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/me/erasure:
+    get:
+      tags:
+      - Erasure — Yêu cầu xóa (User)
+      summary: Xem danh sách yêu cầu xóa của tôi
+      operationId: list_my_erasure_requests_api_v1_me_erasure_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/ErasureRequestOut'
+                type: array
+                title: Response List My Erasure Requests Api V1 Me Erasure Get
+      security:
+      - BearerAuth: []
+    post:
+      tags:
+      - Erasure — Yêu cầu xóa (User)
+      summary: Tạo yêu cầu xóa dữ liệu (GDPR Art.17)
+      operationId: create_erasure_request_api_v1_me_erasure_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErasureRequestCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErasureRequestOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - BearerAuth: []
+  /api/v1/admin/erasure:
+    get:
+      tags:
+      - Erasure — Duyệt xóa (DPO)
+      summary: '[DPO] Xem danh sách yêu cầu xóa'
+      operationId: list_all_erasure_requests_api_v1_admin_erasure_get
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Lọc theo trạng thái (mặc định pending nếu không truyền)
+          title: Status
+        description: Lọc theo trạng thái (mặc định pending nếu không truyền)
+      - name: overdue
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: Chỉ lấy yêu cầu pending đã quá hạn 30 ngày
+          default: false
+          title: Overdue
+        description: Chỉ lấy yêu cầu pending đã quá hạn 30 ngày
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ErasureRequestOut'
+                title: Response List All Erasure Requests Api V1 Admin Erasure Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/erasure/{request_id}:
+    patch:
+      tags:
+      - Erasure — Duyệt xóa (DPO)
+      summary: '[DPO] Duyệt hoặc từ chối yêu cầu xóa'
+      description: decision='approve' → thực thi xóa/ẩn danh ngay, trả về status=completed.
+        decision='reject' → từ chối (bắt buộc có notes), trả về status=rejected. Hóa
+        đơn còn hạn được giữ lại và ẩn danh liên kết (ngoại lệ Art.17.3.b).
+      operationId: decide_erasure_request_api_v1_admin_erasure__request_id__patch
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Request Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErasureDecision'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErasureRequestOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/retention/run:
+    post:
+      tags:
+      - Retention — Lưu trữ dữ liệu (DPO)
+      summary: '[DPO] Chạy retention job xóa dữ liệu hết hạn'
+      description: '**dry_run=true** (mặc định): chỉ đếm, không xóa.
+
+
+        **dry_run=false**: xóa/ẩn danh dữ liệu hết hạn theo RoPA.'
+      operationId: trigger_retention_api_v1_admin_retention_run_post
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: dry_run
+        in: query
+        required: false
+        schema:
+          type: boolean
+          description: true = chỉ xem, false = xóa thật
+          default: true
+          title: Dry Run
+        description: true = chỉ xem, false = xóa thật
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/access-logs:
+    get:
+      tags:
+      - Audit — Nhật ký truy cập (DPO)
+      summary: '[DPO] Xem nhật ký truy cập dữ liệu cá nhân'
+      description: Chỉ DPO được xem. Hỗ trợ lọc theo actor_id, subject_id, action,
+        result.
+      operationId: list_access_logs_api_v1_admin_access_logs_get
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: actor_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Lọc theo ID người thực hiện
+          title: Actor Id
+        description: Lọc theo ID người thực hiện
+      - name: subject_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          description: Lọc theo ID chủ thể dữ liệu
+          title: Subject Id
+        description: Lọc theo ID chủ thể dữ liệu
+      - name: action
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Lọc theo hành động (view, edit, export, login, ...)
+          title: Action
+        description: Lọc theo hành động (view, edit, export, login, ...)
+      - name: result
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: Lọc theo kết quả (success, denied, error)
+          title: Result
+        description: Lọc theo kết quả (success, denied, error)
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          description: Số bản ghi tối đa
+          default: 100
+          title: Limit
+        description: Số bản ghi tối đa
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccessLogOut'
+                title: Response List Access Logs Api V1 Admin Access Logs Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/support/users/{user_id}:
+    get:
+      tags:
+      - Support — Hỗ trợ (Dữ liệu bị che)
+      summary: '[Support] Xem hồ sơ người dùng đã che dữ liệu nhạy cảm'
+      description: Chỉ vai trò support được gọi. Email, họ tên và số điện thoại được
+        che mờ; ghi nhật ký truy cập.
+      operationId: view_user_masked_api_v1_support_users__user_id__get
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaskedUserOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AccessLogOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        actor_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Actor Id
+        actor_role:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor Role
+        subject_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Subject Id
+        action:
+          type: string
+          title: Action
+        resource:
+          type: string
+          title: Resource
+        result:
+          type: string
+          title: Result
+        ip:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Ip
+        created_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created At
+      type: object
+      required:
+      - id
+      - action
+      - resource
+      - result
+      title: AccessLogOut
+    ErasureDecision:
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+          title: Decision
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+      type: object
+      required:
+      - decision
+      title: ErasureDecision
+      description: 'Body DPO gửi lên khi duyệt hoặc từ chối.
+
+        decision = ''approve'' → thực thi xóa ngay, status = completed
+
+        decision = ''reject''  → status = rejected (bắt buộc có notes)'
+    ErasureRequestCreate:
+      properties:
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+      type: object
+      title: ErasureRequestCreate
+      description: Body khi user tạo yêu cầu xóa. Chỉ cần lý do (tùy chọn).
+    ErasureRequestOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        user_id:
+          type: integer
+          title: User Id
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Reason
+        status:
+          type: string
+          title: Status
+        requested_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requested At
+        due_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Due At
+        decided_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Decided At
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        retained_summary:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Retained Summary
+      type: object
+      required:
+      - id
+      - user_id
+      - status
+      title: ErasureRequestOut
+      description: Thông tin yêu cầu xóa trả về cho client.
+    ExportEnrollment:
+      properties:
+        course_title:
+          type: string
+          title: Course Title
+        enrolled_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Enrolled At
+        amount_paid:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Amount Paid
+      type: object
+      required:
+      - course_title
+      title: ExportEnrollment
+      description: Thông tin 1 khóa đăng ký trong file export.
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          title: Password
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+      description: Body client gửi lên khi đăng nhập.
+    MaskedUserOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        email:
+          type: string
+          title: Email
+        status:
+          type: string
+          title: Status
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+      type: object
+      required:
+      - id
+      - email
+      - status
+      title: MaskedUserOut
+    MeDataOut:
+      properties:
+        user:
+          $ref: '#/components/schemas/UserOut'
+        profile:
+          anyOf:
+          - $ref: '#/components/schemas/ProfileOut'
+          - type: 'null'
+        purposes:
+          additionalProperties:
+            $ref: '#/components/schemas/PurposeSectionOut'
+          type: object
+          title: Purposes
+          default: {}
+      type: object
+      required:
+      - user
+      title: MeDataOut
+      description: 'Trả về thông tin user + profile và dữ liệu phân nhóm theo mục
+        đích (P1–P5)
+
+        cho endpoint GET /me/data.'
+    ProfileOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        user_id:
+          type: integer
+          title: User Id
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        date_of_birth:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date Of Birth
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Address
+        updated_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Updated At
+      type: object
+      required:
+      - id
+      - user_id
+      title: ProfileOut
+      description: Thông tin profile trả về cho client (các trường nhạy cảm đã giải
+        mã).
+    ProfileUpdate:
+      properties:
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        date_of_birth:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date Of Birth
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Address
+        marketing_consent:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Marketing Consent
+      additionalProperties: false
+      type: object
+      title: ProfileUpdate
+      description: 'Dữ liệu client gửi lên khi muốn sửa profile.
+
+        extra="forbid" → gửi trường cấm (email, id, role...) sẽ trả về 422.'
+    PurposeSectionOut:
+      properties:
+        purpose:
+          type: string
+          title: Purpose
+        purpose_name:
+          type: string
+          title: Purpose Name
+        legal_basis:
+          type: string
+          title: Legal Basis
+        retention:
+          type: string
+          title: Retention
+        data:
+          title: Data
+      type: object
+      required:
+      - purpose
+      - purpose_name
+      - legal_basis
+      - retention
+      - data
+      title: PurposeSectionOut
+      description: Nhóm dữ liệu theo mục đích xử lý kèm cơ sở pháp lý và thời hạn
+        lưu (RoPA).
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        role:
+          type: string
+          title: Role
+      type: object
+      required:
+      - access_token
+      - role
+      title: TokenResponse
+      description: 'Response trả về sau khi đăng nhập thành công.
+
+        access_token: JWT dùng để gọi các API cần xác thực.
+
+        token_type:   luôn là "bearer" theo chuẩn OAuth2.
+
+        role:         vai trò của user (user/support/dpo) — C cần để hiển thị menu
+        đúng.'
+    UserDataExport:
+      properties:
+        email:
+          type: string
+          title: Email
+        role:
+          type: string
+          title: Role
+        created_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created At
+        full_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        date_of_birth:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Date Of Birth
+        address:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Address
+        enrollments:
+          items:
+            $ref: '#/components/schemas/ExportEnrollment'
+          type: array
+          title: Enrollments
+          default: []
+        exported_at:
+          type: string
+          title: Exported At
+        note:
+          type: string
+          title: Note
+          default: Xuất dữ liệu theo GDPR Art.20 — Quyền chuyển dữ liệu.
+      type: object
+      required:
+      - email
+      - role
+      - exported_at
+      title: UserDataExport
+      description: 'Toàn bộ dữ liệu của 1 user — trả về cho endpoint GET /me/export.
+
+        Tất cả trường nhạy cảm đã được GIẢI MÃ trước khi đưa vào đây.'
+    UserOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        email:
+          type: string
+          format: email
+          title: Email
+        role:
+          type: string
+          title: Role
+        status:
+          type: string
+          title: Status
+        created_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Created At
+      type: object
+      required:
+      - id
+      - email
+      - role
+      - status
+      title: UserOut
+      description: Thông tin user trả về cho client (không bao gồm password_hash).
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

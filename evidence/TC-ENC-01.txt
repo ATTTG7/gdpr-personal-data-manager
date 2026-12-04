@@ -1,0 +1,9 @@
+Raw SQLite profiles row (user_id=3):
+phone=BzWCkD1YFPKRrH9k_XMBDdi-TrtjLMHNCS9jGUSZaI8oAKJvCD3w8CEMOQ==
+date_of_birth=blbaNTrse7N5riLdOfAES70PSEVFoVcYEpoWQJj3BOX49bK5Tz8=
+address=RKfD3a9T07xTVyzp7BShjpn1e-SCiuxNm4DyG1kYUpF_XV219z1PKJBXKebzFukY7ie5BYdM-WXP
+
+Decrypted via GET /me/data:
+phone=+44 7700 900888
+date_of_birth=2000-01-10
+address=221B Baker Street, London, UK

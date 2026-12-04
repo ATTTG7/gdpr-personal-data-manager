@@ -1,0 +1,116 @@
+Distinct actions logged (7): ['deletion_execute', 'deletion_request', 'edit', 'export', 'login', 'view', 'view_masked']
+No PII in logs: True
+
+Latest 10 logs:
+[
+  {
+    "id": 35,
+    "actor_id": null,
+    "actor_role": null,
+    "subject_id": null,
+    "action": "login",
+    "resource": "auth/login",
+    "result": "denied",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.429660+00:00"
+  },
+  {
+    "id": 34,
+    "actor_id": 1,
+    "actor_role": "dpo",
+    "subject_id": 3,
+    "action": "deletion_execute",
+    "resource": "erasure/3",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.401551+00:00"
+  },
+  {
+    "id": 33,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "deletion_request",
+    "resource": "erasure/3",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.283006+00:00"
+  },
+  {
+    "id": 32,
+    "actor_id": 2,
+    "actor_role": "support",
+    "subject_id": 3,
+    "action": "view_masked",
+    "resource": "support/users/3",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.229684+00:00"
+  },
+  {
+    "id": 31,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "export",
+    "resource": "me/export:csv",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.180497+00:00"
+  },
+  {
+    "id": 30,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "export",
+    "resource": "me/export:json",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.144986+00:00"
+  },
+  {
+    "id": 29,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "edit",
+    "resource": "me/data:phone",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.083114+00:00"
+  },
+  {
+    "id": 28,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "view",
+    "resource": "me/data",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:40.055353+00:00"
+  },
+  {
+    "id": 27,
+    "actor_id": 3,
+    "actor_role": "user",
+    "subject_id": 3,
+    "action": "login",
+    "resource": "auth/login",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:39.846846+00:00"
+  },
+  {
+    "id": 26,
+    "actor_id": 2,
+    "actor_role": "support",
+    "subject_id": 2,
+    "action": "login",
+    "resource": "auth/login",
+    "result": "success",
+    "ip": "testclient",
+    "created_at": "2026-12-04T04:43:39.142479+00:00"
+  }
+]

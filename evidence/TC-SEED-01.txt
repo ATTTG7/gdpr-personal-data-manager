@@ -1,0 +1,10 @@
+Total users: 50
+Sample rows:
+(1, 'dpo@learnhub.vn', 'dpo', 'active')
+(2, 'support@learnhub.vn', 'support', 'active')
+(3, 'alice@learnhub.vn', 'user', 'active')
+(39, 'user39@example.com', 'user', 'closed')
+(42, 'user42@example.com', 'user', 'active')
+(45, 'user45@example.com', 'user', 'active')
+(47, 'user47@example.com', 'user', 'active')
+(50, 'user50@example.com', 'user', 'active')

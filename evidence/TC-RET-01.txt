@@ -1,0 +1,35 @@
+Dry-run before:
+{
+  "closed_accounts_expired": 3,
+  "stale_marketing_consents": 3,
+  "invoices_expired": 2,
+  "access_logs_expired": 20,
+  "erasure_requests_expired": 0,
+  "dry_run": true,
+  "ran_at": "2026-12-04T04:43:40.442058+00:00",
+  "note": "Chế độ dry-run: không xóa dữ liệu thật. Thêm ?dry_run=false để xóa."
+}
+
+Real run:
+{
+  "closed_accounts_expired": 3,
+  "stale_marketing_consents": 3,
+  "invoices_expired": 2,
+  "access_logs_expired": 20,
+  "erasure_requests_expired": 0,
+  "dry_run": false,
+  "ran_at": "2026-12-04T04:43:40.445748+00:00",
+  "note": "Đã xử lý dữ liệu hết hạn theo RoPA (GDPR Art.5.1.e)."
+}
+
+Dry-run after:
+{
+  "closed_accounts_expired": 0,
+  "stale_marketing_consents": 0,
+  "invoices_expired": 0,
+  "access_logs_expired": 0,
+  "erasure_requests_expired": 0,
+  "dry_run": true,
+  "ran_at": "2026-12-04T04:43:40.457447+00:00",
+  "note": "Chế độ dry-run: không xóa dữ liệu thật. Thêm ?dry_run=false để xóa."
+}

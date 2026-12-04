@@ -84,7 +84,7 @@
           "Me — Dữ liệu cá nhân"
         ],
         "summary": "Xem dữ liệu cá nhân",
-        "description": "Trả về thông tin tài khoản và profile của user đang đăng nhập. Các trường nhạy cảm (phone, date_of_birth, address) đã được giải mã.",
+        "description": "Trả về thông tin tài khoản, profile đã giải mã và dữ liệu phân nhóm theo từng mục đích xử lý (P1–P5) kèm cơ sở pháp lý và thời hạn lưu trữ.",
         "operationId": "get_my_data_api_v1_me_data_get",
         "responses": {
           "200": {
@@ -109,7 +109,7 @@
           "Me — Dữ liệu cá nhân"
         ],
         "summary": "Sửa dữ liệu cá nhân",
-        "description": "Cập nhật profile. Chỉ gửi các trường muốn sửa. phone/date_of_birth/address sẽ được mã hóa trước khi lưu DB.",
+        "description": "Cập nhật profile và/hoặc tùy chọn đồng ý bản tin. Từ chối trường cấm (422). phone/date_of_birth/address được mã hóa trước khi lưu DB.",
         "operationId": "update_my_data_api_v1_me_data_patch",
         "requestBody": {
           "content": {
@@ -156,8 +156,31 @@
           "Me — Dữ liệu cá nhân"
         ],
         "summary": "Xuất toàn bộ dữ liệu cá nhân (GDPR Art.20)",
-        "description": "Trả về toàn bộ dữ liệu cá nhân của user dưới dạng JSON có thể đọc được. Thực hiện quyền chuyển dữ liệu theo GDPR Điều 20.",
+        "description": "Trả về toàn bộ dữ liệu cá nhân của user dưới dạng JSON hoặc CSV (?format=json|csv). Thực hiện quyền di chuyển dữ liệu theo GDPR Điều 20.",
         "operationId": "export_my_data_api_v1_me_export_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "description": "Định dạng xuất: json hoặc csv",
+              "default": "json",
+              "title": "Format"
+            },
+            "description": "Định dạng xuất: json hoặc csv"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -168,13 +191,18 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/me/erasure": {
@@ -256,29 +284,71 @@
         "tags": [
           "Erasure — Duyệt xóa (DPO)"
         ],
-        "summary": "[DPO] Xem tất cả yêu cầu xóa đang chờ",
+        "summary": "[DPO] Xem danh sách yêu cầu xóa",
         "operationId": "list_all_erasure_requests_api_v1_admin_erasure_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo trạng thái (mặc định pending nếu không truyền)",
+              "title": "Status"
+            },
+            "description": "Lọc theo trạng thái (mặc định pending nếu không truyền)"
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Chỉ lấy yêu cầu pending đã quá hạn 30 ngày",
+              "default": false,
+              "title": "Overdue"
+            },
+            "description": "Chỉ lấy yêu cầu pending đã quá hạn 30 ngày"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ErasureRequestOut"
                   },
-                  "type": "array",
                   "title": "Response List All Erasure Requests Api V1 Admin Erasure Get"
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
+        }
       }
     },
     "/api/v1/admin/erasure/{request_id}": {
@@ -287,7 +357,7 @@
           "Erasure — Duyệt xóa (DPO)"
         ],
         "summary": "[DPO] Duyệt hoặc từ chối yêu cầu xóa",
-        "description": "decision='approve' → thực thi xóa ngay, trả về status=completed. decision='reject'  → từ chối, trả về status=rejected. Hóa đơn được giữ lại với retained_summary (ngoại lệ Art.17.3.b).",
+        "description": "decision='approve' → thực thi xóa/ẩn danh ngay, trả về status=completed. decision='reject' → từ chối (bắt buộc có notes), trả về status=rejected. Hóa đơn còn hạn được giữ lại và ẩn danh liên kết (ngoại lệ Art.17.3.b).",
         "operationId": "decide_erasure_request_api_v1_admin_erasure__request_id__patch",
         "security": [
           {
@@ -345,7 +415,7 @@
           "Retention — Lưu trữ dữ liệu (DPO)"
         ],
         "summary": "[DPO] Chạy retention job xóa dữ liệu hết hạn",
-        "description": "**dry_run=true** (mặc định): chỉ đếm, không xóa — an toàn để kiểm tra.\n\n**dry_run=false**: xóa thật dữ liệu hết hạn theo RoPA.",
+        "description": "**dry_run=true** (mặc định): chỉ đếm, không xóa.\n\n**dry_run=false**: xóa/ẩn danh dữ liệu hết hạn theo RoPA.",
         "operationId": "trigger_retention_api_v1_admin_retention_run_post",
         "security": [
           {
@@ -387,10 +457,270 @@
           }
         }
       }
+    },
+    "/api/v1/admin/access-logs": {
+      "get": {
+        "tags": [
+          "Audit — Nhật ký truy cập (DPO)"
+        ],
+        "summary": "[DPO] Xem nhật ký truy cập dữ liệu cá nhân",
+        "description": "Chỉ DPO được xem. Hỗ trợ lọc theo actor_id, subject_id, action, result.",
+        "operationId": "list_access_logs_api_v1_admin_access_logs_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo ID người thực hiện",
+              "title": "Actor Id"
+            },
+            "description": "Lọc theo ID người thực hiện"
+          },
+          {
+            "name": "subject_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo ID chủ thể dữ liệu",
+              "title": "Subject Id"
+            },
+            "description": "Lọc theo ID chủ thể dữ liệu"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo hành động (view, edit, export, login, ...)",
+              "title": "Action"
+            },
+            "description": "Lọc theo hành động (view, edit, export, login, ...)"
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lọc theo kết quả (success, denied, error)",
+              "title": "Result"
+            },
+            "description": "Lọc theo kết quả (success, denied, error)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Số bản ghi tối đa",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "Số bản ghi tối đa"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccessLogOut"
+                  },
+                  "title": "Response List Access Logs Api V1 Admin Access Logs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support/users/{user_id}": {
+      "get": {
+        "tags": [
+          "Support — Hỗ trợ (Dữ liệu bị che)"
+        ],
+        "summary": "[Support] Xem hồ sơ người dùng đã che dữ liệu nhạy cảm",
+        "description": "Chỉ vai trò support được gọi. Email, họ tên và số điện thoại được che mờ; ghi nhật ký truy cập.",
+        "operationId": "view_user_masked_api_v1_support_users__user_id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskedUserOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccessLogOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "ip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "resource",
+          "result"
+        ],
+        "title": "AccessLogOut"
+      },
       "ErasureDecision": {
         "properties": {
           "decision": {
@@ -418,7 +748,7 @@
           "decision"
         ],
         "title": "ErasureDecision",
-        "description": "Body DPO gửi lên khi duyệt hoặc từ chối.\ndecision = 'approve' → thực thi xóa ngay, status = completed\ndecision = 'reject'  → status = rejected"
+        "description": "Body DPO gửi lên khi duyệt hoặc từ chối.\ndecision = 'approve' → thực thi xóa ngay, status = completed\ndecision = 'reject'  → status = rejected (bắt buộc có notes)"
       },
       "ErasureRequestCreate": {
         "properties": {
@@ -474,6 +804,17 @@
             ],
             "title": "Requested At"
           },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
           "decided_at": {
             "anyOf": [
               {
@@ -495,6 +836,17 @@
               }
             ],
             "title": "Notes"
+          },
+          "retained_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained Summary"
           }
         },
         "type": "object",
@@ -575,6 +927,51 @@
         "title": "LoginRequest",
         "description": "Body client gửi lên khi đăng nhập."
       },
+      "MaskedUserOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "status"
+        ],
+        "title": "MaskedUserOut"
+      },
       "MeDataOut": {
         "properties": {
           "user": {
@@ -589,6 +986,14 @@
                 "type": "null"
               }
             ]
+          },
+          "purposes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PurposeSectionOut"
+            },
+            "type": "object",
+            "title": "Purposes",
+            "default": {}
           }
         },
         "type": "object",
@@ -596,7 +1001,7 @@
           "user"
         ],
         "title": "MeDataOut",
-        "description": "Gộp thông tin user + profile trả về cho endpoint GET /me/data.\nĐây là endpoint chính của B4."
+        "description": "Trả về thông tin user + profile và dữ liệu phân nhóm theo mục đích (P1–P5)\ncho endpoint GET /me/data."
       },
       "ProfileOut": {
         "properties": {
@@ -652,17 +1057,6 @@
             ],
             "title": "Address"
           },
-          "avatar_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Avatar Url"
-          },
           "updated_at": {
             "anyOf": [
               {
@@ -681,7 +1075,7 @@
           "user_id"
         ],
         "title": "ProfileOut",
-        "description": "Thông tin profile trả về cho client.\nCác trường phone/date_of_birth/address đã được GIẢI MÃ trước khi\nđưa vào schema này (xử lý ở router)."
+        "description": "Thông tin profile trả về cho client (các trường nhạy cảm đã giải mã)."
       },
       "ProfileUpdate": {
         "properties": {
@@ -729,21 +1123,55 @@
             ],
             "title": "Address"
           },
-          "avatar_url": {
+          "marketing_consent": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "boolean"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Avatar Url"
+            "title": "Marketing Consent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProfileUpdate",
+        "description": "Dữ liệu client gửi lên khi muốn sửa profile.\nextra=\"forbid\" → gửi trường cấm (email, id, role...) sẽ trả về 422."
+      },
+      "PurposeSectionOut": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "purpose_name": {
+            "type": "string",
+            "title": "Purpose Name"
+          },
+          "legal_basis": {
+            "type": "string",
+            "title": "Legal Basis"
+          },
+          "retention": {
+            "type": "string",
+            "title": "Retention"
+          },
+          "data": {
+            "title": "Data"
           }
         },
         "type": "object",
-        "title": "ProfileUpdate",
-        "description": "Dữ liệu client gửi lên khi muốn sửa profile.\nTất cả trường đều Optional — client chỉ gửi trường muốn sửa.\nRouter sẽ MÃ HÓA phone/date_of_birth/address trước khi lưu DB."
+        "required": [
+          "purpose",
+          "purpose_name",
+          "legal_basis",
+          "retention",
+          "data"
+        ],
+        "title": "PurposeSectionOut",
+        "description": "Nhóm dữ liệu theo mục đích xử lý kèm cơ sở pháp lý và thời hạn lưu (RoPA)."
       },
       "TokenResponse": {
         "properties": {
@@ -900,7 +1328,7 @@
           "status"
         ],
         "title": "UserOut",
-        "description": "Thông tin user trả về cho client.\nKhông bao gồm password_hash — không bao giờ lộ ra ngoài."
+        "description": "Thông tin user trả về cho client (không bao gồm password_hash)."
       },
       "ValidationError": {
         "properties": {

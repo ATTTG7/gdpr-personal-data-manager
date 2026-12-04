@@ -7,6 +7,7 @@
   "variable": [
     { "key": "baseUrl", "value": "http://127.0.0.1:8000/api/v1" },
     { "key": "tokenDpo", "value": "" },
+    { "key": "tokenSupport", "value": "" },
     { "key": "tokenUser", "value": "" },
     { "key": "erasureId", "value": "" }
   ],
@@ -129,9 +130,8 @@
       "event": [{
         "listen": "test",
         "script": { "exec": [
-          "pm.test('Email không đổi', () => {",
-          "  pm.expect(pm.response.code === 200 || pm.response.code === 422).to.be.true;",
-          "  if (pm.response.code === 200) { pm.expect(pm.response.json().user.email).to.eql('alice@learnhub.vn'); }",
+          "pm.test('Email không đổi (trả 422 từ chối trường cấm)', () => {",
+          "  pm.expect(pm.response.code).to.eql(422);",
           "});"
         ] }
       }]
@@ -293,6 +293,79 @@
           "pm.test('Status 200 và dry_run = true', () => {",
           "  pm.response.to.have.status(200);",
           "  pm.expect(pm.response.json().dry_run).to.eql(true);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-EXP-03 GET /me/export?format=csv",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenUser}}" }],
+        "url": "{{baseUrl}}/me/export?format=csv"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và content-type CSV', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-AUTH-03b Đăng nhập Support",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"email\": \"support@learnhub.vn\", \"password\": \"Support@123456\"}" },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và role = support', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.role).to.eql('support');",
+          "  pm.collectionVariables.set('tokenSupport', j.access_token);",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-SUP-01 Support xem hồ sơ bị che dữ liệu",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenSupport}}" }],
+        "url": "{{baseUrl}}/support/users/3"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và dữ liệu đã che', () => {",
+          "  pm.response.to.have.status(200);",
+          "  const j = pm.response.json();",
+          "  pm.expect(j.email).to.include('***@');",
+          "  pm.expect(j.phone).to.include('***');",
+          "});"
+        ] }
+      }]
+    },
+    {
+      "name": "TC-LOG-01 DPO xem access_logs",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenDpo}}" }],
+        "url": "{{baseUrl}}/admin/access-logs"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Status 200 và có bản ghi access_logs', () => {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json().length).to.be.above(0);",
           "});"
         ] }
       }]
