@@ -33,9 +33,9 @@ Tài khoản test (từ `seeds/seed.py`):
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| dpo | dpo@learnhub.vn | Dpo@123456 |
-| support | support@learnhub.vn | Support@123456 |
-| user | alice@learnhub.vn | Alice@123456 |
+| `user` | `alice@learnhub.vn` | `Alice@123456` |
+| `support` | `support@learnhub.vn` |   - |
+| `dpo` | `dpo@learnhub.vn` |   - |
 
 ## Chạy frontend
 
