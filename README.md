@@ -49,15 +49,15 @@ uvicorn app.main:app --reload
 # http://127.0.0.1:8000/docs
 ```
 
-Tài khoản test (từ `seeds/seed.py`):
+Tài khoản demo (dữ liệu giả lập từ `seeds/seed.py`):
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| `dpo` | `dpo@learnhub.vn` | `Dpo@123456` |
-| `support` | `support@learnhub.vn` | `Support@123456` |
 | `user` | `alice@learnhub.vn` | `Alice@123456` |
+| `support` | `support@learnhub.vn` |   - |
+| `dpo` | `dpo@learnhub.vn` |   - |
 
-Ngoài ra, `seeds/seed.py` tạo thêm 47 tài khoản giả lập (`user4@example.com` – `user50@example.com`, mật khẩu chung `Demo@12345`) phục vụ kiểm thử 5 bộ dữ liệu `S1–S5` và retention job (chi tiết xem `docs/seed-datasets.md`).
+Ngoài ra, `seeds/seed.py` tạo thêm 47 tài khoản giả lập (5 bộ dữ liệu `S1–S5`) phục vụ kiểm thử và retention job (chi tiết xem `docs/seed-datasets.md`).
 
 Chạy retention job qua CLI (từ thư mục `backend/`):
 
