@@ -93,9 +93,11 @@ def main():
         course_ids.append(cur.lastrowid)
 
     # 2. Tạo 3 tài khoản demo cố định (id 1..3)
+    dpo_password = os.getenv("DPO_PASSWORD") or "Dpo@123456"
+    support_password = os.getenv("SUPPORT_PASSWORD") or "Support@123456"
     demo_users = [
-        (1, "dpo@learnhub.vn", "Dpo@123456", "dpo", "Sarah Jenkins (DPO)", "+44 7700 900101", "1985-03-15", "10 Downing Street, London, UK"),
-        (2, "support@learnhub.vn", "Support@123456", "support", "David Miller (Support)", "+44 7700 900102", "1990-07-20", "25 King Street, Manchester, UK"),
+        (1, "dpo@learnhub.vn", dpo_password, "dpo", "Sarah Jenkins (DPO)", "+44 7700 900101", "1985-03-15", "10 Downing Street, London, UK"),
+        (2, "support@learnhub.vn", support_password, "support", "David Miller (Support)", "+44 7700 900102", "1990-07-20", "25 King Street, Manchester, UK"),
         (3, "alice@learnhub.vn", "Alice@123456", "user", "Alice Johnson", "+44 7700 900103", "2000-01-10", "221B Baker Street, London, UK"),
     ]
     for uid, email, pwd, role, full_name, phone, dob, addr in demo_users:
