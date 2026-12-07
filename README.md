@@ -4,6 +4,13 @@
 
 Kế hoạch và phân công: xem bản "Phân công công việc7" của nhóm.
 
+## Demo trực tuyến
+
+* **Frontend (Streamlit Community Cloud):** `https://gdpr-personal-data-manager.streamlit.app/`
+* **Backend API / Swagger UI (Render):** `https://gdpr-personal-data-manager.onrender.com/docs` *(thay bằng link Render thật của bạn)*
+
+> **Lưu ý:** Backend chạy trên gói Render Free nên có thể tạm ngủ sau ~15 phút không truy cập. Trước khi mở Frontend, có thể truy cập trước `https://<ten-service>.onrender.com/health` để đánh thức server.
+
 ## Cấu trúc
 
 ```
@@ -70,6 +77,18 @@ streamlit run app.py
 ```
 
 Đổi địa chỉ backend bằng biến môi trường `API_BASE_URL` (mặc định `http://127.0.0.1:8000`).
+
+## Chạy bằng Docker
+
+```powershell
+# Đảm bảo đã có file .env ở thư mục gốc BTL/
+docker compose up -d --build
+# Frontend: http://localhost:8501 | Backend Docs: http://localhost:8000/docs
+# Backend tự động chạy migration và seed nếu database đang trống (qua backend/start.py)
+
+# Dừng hệ thống (giữ nguyên dữ liệu DB trong volume learnhub_data):
+docker compose down
+```
 
 ## Chạy kiểm thử
 
