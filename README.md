@@ -53,7 +53,7 @@ Tài khoản demo (dữ liệu giả lập từ `seeds/seed.py`):
 
 | Vai trò | Email | Mật khẩu |
 |---|---|---|
-| `user` | `alice@learnhub.vn` | `Alice@123456` |
+| `user` | `alice@learnhub.vn` | `-` |
 | `support` | `support@learnhub.vn` |   - |
 | `dpo` | `dpo@learnhub.vn` |   - |
 
