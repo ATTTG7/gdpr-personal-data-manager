@@ -5,9 +5,7 @@
 Kế hoạch và phân công: xem bản "Phân công công việc7" của nhóm.
 
 ## Demo trực tuyến
-
-`https://gdpr-personal-data-manager.streamlit.app/`
-
+ [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gdpr-personal-data-manager.streamlit.app/)
 > **Lưu ý:** Backend chạy trên gói Render Free nên có thể tạm ngủ sau ~15 phút không truy cập. Trước khi mở Frontend, có thể truy cập trước `https://gdpr-personal-data-manager.onrender.com/health` để đánh thức server.
 
 ## Cấu trúc
