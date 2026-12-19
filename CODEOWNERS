@@ -1,0 +1,18 @@
+# Owner theo mục 8.5 bản phân công. Thay @github-username bằng tài khoản thật của từng thành viên.
+* @thanh-vien-a
+
+backend/app/security/   @thanh-vien-a
+backend/app/          @thanh-vien-b
+backend/migrations/   @thanh-vien-b
+backend/scripts/      @thanh-vien-b
+backend/tests/api/    @thanh-vien-b
+backend/tests/security/ @thanh-vien-a
+frontend/             @thanh-vien-c
+tests/                @thanh-vien-c
+evidence/             @thanh-vien-c
+docs/api/openapi.yaml @thanh-vien-b @thanh-vien-c
+docs/diagrams/architecture.drawio @thanh-vien-c
+docs/01-gdpr-principles.md @thanh-vien-a
+docs/02-ropa.md       @thanh-vien-a
+report/               @thanh-vien-a
+README.md             @thanh-vien-c

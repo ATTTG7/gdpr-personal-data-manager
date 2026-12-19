@@ -10,11 +10,12 @@ class Invoice(Base):
     __tablename__ = "invoices"
 
     id               = Column(Integer, primary_key=True, autoincrement=True)
-    user_id          = Column(Integer, ForeignKey("users.id"), nullable=False)
-    enrollment_id    = Column(Integer, ForeignKey("enrollments.id"))
+    user_id          = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    enrollment_id    = Column(Integer, ForeignKey("enrollments.id", ondelete="SET NULL"))
     amount           = Column(Float, nullable=False)
     billing_address  = Column(Text)   # ciphertext
     issued_at        = Column(Text)
+    retain_until     = Column(Text)   # hạn giữ chứng từ (7 năm)
     retained_summary = Column(Text)   # tóm tắt ẩn danh giữ lại sau khi xóa
 
     user       = relationship("User")

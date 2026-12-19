@@ -76,6 +76,8 @@ from app.api.v1.me import router as me_router
 from app.api.v1.erasure import user_router as erasure_user_router
 from app.api.v1.erasure import admin_router as erasure_admin_router
 from app.api.v1.retention import router as retention_router
+from app.api.v1.admin_logs import router as admin_logs_router
+from app.api.v1.support import router as support_router
 
 API_PREFIX = "/api/v1"
 app.include_router(auth_router,          prefix=API_PREFIX)
@@ -83,6 +85,8 @@ app.include_router(me_router,            prefix=API_PREFIX)
 app.include_router(erasure_user_router,  prefix=API_PREFIX)
 app.include_router(erasure_admin_router, prefix=API_PREFIX)
 app.include_router(retention_router,     prefix=API_PREFIX)
+app.include_router(admin_logs_router,    prefix=API_PREFIX)
+app.include_router(support_router,       prefix=API_PREFIX)
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):

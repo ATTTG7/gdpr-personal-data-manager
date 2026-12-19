@@ -16,10 +16,12 @@ class ErasureRequest(Base):
     user_id      = Column(Integer, ForeignKey("users.id"), nullable=False)
     reason       = Column(Text)
     status       = Column(Text, nullable=False, default="pending")
-    requested_at = Column(Text)
-    decided_at   = Column(Text)
-    decided_by   = Column(Integer, ForeignKey("users.id"))
-    notes        = Column(Text)
+    requested_at     = Column(Text)
+    due_at           = Column(Text)
+    decided_at       = Column(Text)
+    decided_by       = Column(Integer, ForeignKey("users.id"))
+    notes            = Column(Text)
+    retained_summary = Column(Text)
 
     user = relationship("User", back_populates="erasure_requests",
                         foreign_keys=[user_id])

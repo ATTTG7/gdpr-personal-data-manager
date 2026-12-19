@@ -310,10 +310,12 @@ def test_del_dpo_approve_executes_erasure(client, seeded, db_session):
     assert r.status_code == 200
     assert r.json()["status"] == "completed"
 
-    # Kiểm tra DB: user.status = deleted
+    # Kiểm tra DB: user đã bị ẩn danh và status = deleted
+    alice_id = seeded["user"].id
     db_session.expire_all()
-    alice = db_session.query(User).filter(User.email == "alice@test.vn").first()
+    alice = db_session.query(User).filter(User.id == alice_id).first()
     assert alice.status == "deleted"
+    assert alice.email == f"deleted-{alice_id}@anonymized.invalid"
 
     # Kiểm tra DB: profile đã xóa
     profile = db_session.query(Profile).filter(Profile.user_id == alice.id).first()
@@ -349,3 +351,47 @@ def test_ret_forbidden_for_user(client, seeded):
     r = client.post("/api/v1/admin/retention/run?dry_run=true",
                     headers=auth(sup_token))
     assert r.status_code == 403
+
+
+def test_edit_forbidden_field_returns_422(client, seeded):
+    """TC-EDIT-04: gửi trường cấm (email) trong PATCH /me/data → 422."""
+    token = get_token(client, "sup@test.vn", "Sup@123456")
+    r = client.patch("/api/v1/me/data", headers=auth(token),
+                     json={"email": "hacker@example.test"})
+    assert r.status_code == 422
+
+
+def test_view_grouped_by_purposes(client, seeded):
+    """TC-VIEW-04: GET /me/data có nhóm dữ liệu theo mục đích (P1–P5)."""
+    token = get_token(client, "sup@test.vn", "Sup@123456")
+    r = client.get("/api/v1/me/data", headers=auth(token))
+    assert r.status_code == 200
+    purposes = r.json().get("purposes", {})
+    assert "account" in purposes
+    assert purposes["account"]["purpose"] == "P1"
+    assert "legal_basis" in purposes["account"]
+    assert "retention" in purposes["account"]
+
+
+def test_export_csv_format(client, seeded):
+    """TC-EXP-03: GET /me/export?format=csv trả về text/csv hợp lệ."""
+    token = get_token(client, "sup@test.vn", "Sup@123456")
+    r = client.get("/api/v1/me/export?format=csv", headers=auth(token))
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/csv")
+    assert "section,record,field,value" in r.text
+
+
+def test_del_reject_requires_notes(client, seeded):
+    """TC-DEL-08: DPO từ chối không có ghi chú → 422."""
+    sup_token = get_token(client, "sup@test.vn", "Sup@123456")
+    req_r = client.post("/api/v1/me/erasure", headers=auth(sup_token),
+                        json={"reason": "Test reject"})
+    assert req_r.status_code == 201
+    rid = req_r.json()["id"]
+    assert req_r.json()["due_at"] is not None
+
+    dpo_token = get_token(client, "dpo@test.vn", "Dpo@123456")
+    r = client.patch(f"/api/v1/admin/erasure/{rid}", headers=auth(dpo_token),
+                     json={"decision": "reject"})
+    assert r.status_code == 422
