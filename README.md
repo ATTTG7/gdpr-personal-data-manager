@@ -10,12 +10,12 @@
 ## Cấu trúc
 
 ```
-backend/    FastAPI + SQLite (A: security/audit, B: api / db / vòng đời dữ liệu)
-frontend/   Streamlit (C) – app.py
+backend/    FastAPI + SQLite ( security/audit, api / db / vòng đời dữ liệu)
+frontend/   Streamlit – app.py
 docs/       RoPA, DFD, ERD, sơ đồ kiến trúc, wireframe, OpenAPI YAML, seed-datasets, traceability.xlsx, demo script
 tests/      test-plan.md, postman_collection.json (C)
-evidence/   bằng chứng kiểm thử, đặt tên theo mã TC (C)
-report/     báo cáo cuối (A biên tập), chương C
+evidence/   bằng chứng kiểm thử
+report/     báo cáo 
 ```
 
 Đặc tả API: `docs/api/openapi.yaml` hoặc `backend/openapi.json` (hoặc xem trực tiếp tại `/docs` khi backend chạy).
