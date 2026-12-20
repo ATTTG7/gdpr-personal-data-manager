@@ -92,11 +92,3 @@ docker compose down
 cd backend
 pytest tests/api tests/security -v
 ```
-
-## Quy ước
-
-- Nhánh: `main` (milestone, tag v0.1–v1.0), `develop` (tích hợp), `feature/<người>-<mã module>-<mô tả>`.
-- Commit: `feat(M12): ...`, `fix: ...`, `docs: ...`, `test: ...`.
-- Không commit trực tiếp vào `main`/`develop`. Mỗi PR cần một người duyệt không phải tác giả; CI xanh mới được merge.
-- Không commit `.env` thật hay file `*.db`; dùng `.env.example`.
-- Toàn bộ dữ liệu trong repo là dữ liệu giả lập.
