@@ -22,7 +22,7 @@
         <mxCell id="wIh5gh7bOgwifA1qh8SV-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" value="DPO / quản trị" vertex="1">
           <mxGeometry height="70" width="190" x="1313" y="646" as="geometry" />
         </mxCell>
-        <mxCell id="wIh5gh7bOgwifA1qh8SV-7" edge="1" parent="1" source="wIh5gh7bOgwifA1qh8SV-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="wIh5gh7bOgwifA1qh8SV-1" value="đăng ký / đăng nhập, hoạt động học, &lt;br&gt;yêu cầu mua, đồng ý bản tin, yêu cầu xem-sửa-xuất-xóa">
+        <mxCell id="wIh5gh7bOgwifA1qh8SV-7" edge="1" parent="1" source="wIh5gh7bOgwifA1qh8SV-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="wIh5gh7bOgwifA1qh8SV-1" value="đăng nhập, đăng ký khóa học, &lt;br&gt;yêu cầu mua, đồng ý bản tin, yêu cầu xem-sửa-xuất-xóa">
           <mxGeometry relative="1" x="-0.0313" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -31,7 +31,7 @@
             <mxPoint x="602.94" y="288.01" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="wIh5gh7bOgwifA1qh8SV-8" edge="1" parent="1" source="wIh5gh7bOgwifA1qh8SV-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;endArrow=block;endFill=1;strokeColor=#005700;fontColor=#009900;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fillColor=#008a00;" target="wIh5gh7bOgwifA1qh8SV-2" value="kết quả xác thực, nội dung &amp;amp; tiến độ, &lt;br&gt;hóa đơn, dữ liệu cá nhân / tệp xuất">
+        <mxCell id="wIh5gh7bOgwifA1qh8SV-8" edge="1" parent="1" source="wIh5gh7bOgwifA1qh8SV-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;endArrow=block;endFill=1;strokeColor=#005700;fontColor=#009900;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fillColor=#008a00;" target="wIh5gh7bOgwifA1qh8SV-2" value="kết quả xác thực, danh sách khóa học, &lt;br&gt;hóa đơn, dữ liệu cá nhân / tệp xuất">
           <mxGeometry relative="1" x="-0.0168" y="3" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -121,6 +121,9 @@
           <mxGeometry relative="1" x="-0.1157" y="-1" as="geometry">
             <mxPoint x="7" y="7" as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note-code-0" parent="1" style="text;html=1;align=left;whiteSpace=wrap;fontSize=10;fontStyle=2;" value="Ghi chú về mã nguồn: đăng ký khóa học và thanh toán chỉ được mô phỏng, dữ liệu nạp bằng seeds/seed.py. Mã nguồn triển khai đăng nhập, quyền chủ thể (xem/sửa/xuất/xóa), đồng ý bản tin, nhật ký truy cập và retention." vertex="1">
+          <mxGeometry height="70" width="520" x="119" y="700" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

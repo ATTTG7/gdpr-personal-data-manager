@@ -49,13 +49,13 @@
         <mxCell id="jQrf0OyDZCT9OKWNEZOx-15" parent="1" style="text;html=1;align=left;whiteSpace=wrap;fontSize=10;fontStyle=2;" value="Mức 1: tiến trình 0 của mức 0 được tách thành 1.0–7.0; thực thể ngoài và các luồng vào/ra giữ nguyên so với mức 0. Mã P1–P6 là mục đích xử lý trong RoPA. Mọi truy cập từ 1.0, 4.0, 7.0 sinh sự kiện tới 5.0 (D7). RBAC kiểm tra trước khi 2.0, 3.0, 4.0, 6.0 đọc/ghi kho dữ liệu." vertex="1">
           <mxGeometry height="64" width="380" x="117" y="466" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-16" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="3.0 Thanh toán &amp; lập hóa đơn" vertex="1">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-16" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="3.0 Thanh toán &amp; lập hóa đơn (mô phỏng)" vertex="1">
           <mxGeometry height="100" width="210" x="506" y="680" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-17" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="1.0 Đăng ký &amp; xác thực" vertex="1">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-17" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="1.0 Xác thực (đăng nhập)" vertex="1">
           <mxGeometry height="100" width="210" x="506" y="840" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-18" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="2.0 Học tập &amp; ghi nhận tiến độ" vertex="1">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-18" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="2.0 Đăng ký &amp; xem khóa học (mô phỏng)" vertex="1">
           <mxGeometry height="100" width="210" x="506" y="1000" as="geometry" />
         </mxCell>
         <mxCell id="jQrf0OyDZCT9OKWNEZOx-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="6.0 Quản lý đồng ý bản tin" vertex="1">
@@ -82,7 +82,7 @@
         <mxCell id="jQrf0OyDZCT9OKWNEZOx-26" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D1 users (P1)" vertex="1">
           <mxGeometry height="64" width="220" x="40" y="250" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-27" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D3 learning_activity (P2)" vertex="1">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-27" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D3 enrollments (P2) — đăng ký khóa học" vertex="1">
           <mxGeometry height="64" width="220" x="40" y="345" as="geometry" />
         </mxCell>
         <mxCell id="jQrf0OyDZCT9OKWNEZOx-28" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D7 access_logs (P4)" vertex="1">
@@ -91,10 +91,10 @@
         <mxCell id="jQrf0OyDZCT9OKWNEZOx-29" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D5 consents (P5)" vertex="1">
           <mxGeometry height="64" width="220" x="40" y="535" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-30" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D6 deletion_requests (P6)" vertex="1">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-30" parent="jQrf0OyDZCT9OKWNEZOx-23" style="shape=partialRectangle;whiteSpace=wrap;html=1;left=0;right=0;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="D6 erasure_requests (P6)" vertex="1">
           <mxGeometry height="64" width="220" x="40" y="630" as="geometry" />
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-31" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-1" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.28;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.023;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-17" value="F1 đăng ký / đăng nhập">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-31" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-1" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.28;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.023;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-17" value="F1 đăng nhập">
           <mxGeometry relative="1" x="0.5509" y="11" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -112,7 +112,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-33" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-1" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.6;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.023;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-18" value="F3 hoạt động học">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-33" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-1" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#1f6feb;fontColor=#1f6feb;fontSize=10;labelBackgroundColor=#ffffff;exitX=1.0;exitY=0.6;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.023;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-18" value="F3 đăng ký khóa học">
           <mxGeometry relative="1" x="-0.2724" y="7" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -121,7 +121,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-34" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-18" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.0025;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" target="jQrf0OyDZCT9OKWNEZOx-1" value="F4 nội dung &amp; tiến độ">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-34" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-18" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.0025;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" target="jQrf0OyDZCT9OKWNEZOx-1" value="F4 danh sách khóa học">
           <mxGeometry relative="1" x="-0.0358" y="2" as="geometry">
             <mxPoint as="offset" />
             <Array as="points" />
@@ -275,13 +275,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-55" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-18" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#d97706;fontColor=#d97706;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.8;exitY=0.1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.7031;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-27" value="F24 ghi tiến độ">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-55" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-18" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#d97706;fontColor=#d97706;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.8;exitY=0.1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.7031;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-27" value="F24 ghi đăng ký">
           <mxGeometry relative="1" x="-0.2608" as="geometry">
             <mxPoint as="offset" />
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-56" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-27" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.9531;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9386;entryY=0.26;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-18" value="F25 đọc tiến độ">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-56" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-27" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.0;exitY=0.9531;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9386;entryY=0.26;entryDx=0;entryDy=0;entryPerimeter=0;" target="jQrf0OyDZCT9OKWNEZOx-18" value="F25 đọc đăng ký">
           <mxGeometry relative="1" x="0.3689" y="3" as="geometry">
             <mxPoint as="offset" />
             <Array as="points" />
@@ -344,7 +344,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="jQrf0OyDZCT9OKWNEZOx-65" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-20" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.067;exitY=0.75;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5469;entryDx=0;entryDy=0;entryPerimeter=0;startArrow=block;startFill=1;" target="jQrf0OyDZCT9OKWNEZOx-27" value="F33 đọc / xóa tiến độ">
+        <mxCell id="jQrf0OyDZCT9OKWNEZOx-65" edge="1" parent="1" source="jQrf0OyDZCT9OKWNEZOx-20" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#2e9d4f;fontColor=#2e9d4f;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.067;exitY=0.75;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1.0;entryY=0.5469;entryDx=0;entryDy=0;entryPerimeter=0;startArrow=block;startFill=1;" target="jQrf0OyDZCT9OKWNEZOx-27" value="F33 đọc / xóa đăng ký">
           <mxGeometry relative="1" x="0.5515" as="geometry">
             <Array as="points">
               <mxPoint x="1276" y="885" />
@@ -397,6 +397,9 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points" />
           </mxGeometry>
+        </mxCell>
+              <mxCell id="note-code-1" parent="1" style="text;html=1;align=left;whiteSpace=wrap;fontSize=10;fontStyle=2;" value="Ghi chú về mã nguồn: tiến trình 2.0 và 3.0 chỉ được mô phỏng. Tài khoản, hồ sơ, đăng ký khóa học và hóa đơn được nạp bằng seeds/seed.py; mã nguồn triển khai đăng nhập, quyền chủ thể (xem/sửa/xuất/xóa), đồng ý bản tin, nhật ký truy cập và retention. Bảng courses chỉ chứa danh mục khóa học, không có dữ liệu cá nhân nên không vẽ thành kho." vertex="1">
+          <mxGeometry height="110" width="380" x="117" y="1320" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
