@@ -2,7 +2,6 @@
 
 Ứng dụng nhỏ dùng **dữ liệu giả lập**, minh họa cách một dịch vụ trực tuyến quản lý dữ liệu cá nhân theo GDPR: xem, sửa, xuất dữ liệu (JSON/CSV), gửi yêu cầu xóa; phân quyền RBAC (`user` / `support` / `dpo`); mã hóa một số trường (AES-256-GCM); nhật ký truy cập (`access_logs`); retention job tự động.
 
-Kế hoạch và phân công: xem bản "Phân công công việc7" của nhóm.
 
 ## Demo trực tuyến
  [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://gdpr-personal-data-manager.streamlit.app/)
